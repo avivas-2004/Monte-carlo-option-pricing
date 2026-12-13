@@ -1,7 +1,7 @@
 import numpy as np
 import scipy as scp
 import matplotlib.pyplot as plt
-from functions import option_price, bs_call, mc_asset_or_nothing, underlying_asset
+from functions import mc_call, bs_call, mc_asset_or_nothing, underlying_asset
 from pathlib import Path
 
 seed = 12345
@@ -26,7 +26,7 @@ for i, N in enumerate(N_arr):
     Z = rng.normal(0, 1, size=int(N))
     S_T = underlying_asset(S_0=S_0, r=r,std=std,T=T, Z=Z)
     p[i], C_pos[i], p_error[i], C_error[i] = mc_asset_or_nothing(S_0=S_0, K=K, r=r,std=std,T=T, Z=Z)
-    MC_error[i] = option_price(S_0=S_0, K=K, r=r, std=std, T=T, Z=Z, N=N)[1]
+    MC_error[i] = mc_call(S_0=S_0, K=K, r=r, std=std, T=T, Z=Z, N=N)[1]
 
 MC_price = C_pos - K*np.exp(-r*T)*p
 BS_price = bs_call(S_0=S_0, K=K, r=r, std=std, T=T)
