@@ -7,28 +7,21 @@ out_path = Path(__file__).resolve().parent.parent / 'results' / 'stage2.tex'
 
 seed = 12345
 
-S_0 = 100
-r = 0.03
-std = 0.2
-T = 1
-N = 100000
+S_0, r, std, T, N = 100, 0.03, 0.2, 1, 100000
 
 K_arr = np.array([100, 80, 120])
-rng = np.random.default_rng(seed)
-Z = rng.normal(0, 1, size=N)
 p = np.empty(len(K_arr))
 C_pos = np.empty(len(K_arr))
 error_p = np.empty(len(K_arr))
 error_C = np.empty(len(K_arr))
 error_MC = np.empty(len(K_arr))
 
-S_T = underlying_asset(S_0=S_0, r=r,std=std,T=T, Z=Z)
 d1 = (np.log(S_0/K_arr) + (r + std**2 / 2) * T)/std/np.sqrt(T)
 d2 = d1 - std*np.sqrt(T)
 
 for i, K in enumerate(K_arr):
-    p[i], C_pos[i], error_p[i], error_C[i] = mc_asset_or_nothing(S_0=S_0, K=K, r=r,std=std,T=T, Z=Z)
-    error_MC[i] = mc_call(S_0=S_0, K=K, r=r, std=std, T=T, Z=Z, N=N)[1]
+    p[i], C_pos[i], error_p[i], error_C[i] = mc_asset_or_nothing(S_0=S_0, K=K, r=r,std=std,T=T, N=N, seed=seed)
+    error_MC[i] = mc_call(S_0=S_0, K=K, r=r, std=std, T=T, N=N, seed=seed)[1]
 print(f'Probabilities that S_T>K using Monte Carlo: {p}')
 print(f'N(d2) calculated from the exact formula: {scp.stats.norm.cdf(d2)}', '\n')
 

@@ -15,9 +15,7 @@ seeds = np.array([14235, 865908, 342, 12, 9785])
 results =  np.empty((len(seeds), 2))
 
 for i, seed in enumerate(seeds):
-    rng = np.random.default_rng(seed)
-    Z = rng.normal(0, 1, size=N)
-    x = mc_call(S_0=S_0, K=K, r=r, std=std, T=T, Z=Z, N=N)
+    x = mc_call(S_0=S_0, K=K, r=r, std=std, T=T, N=N, seed=seed)
     results[i] = x
     print(f'Price: {x[0]:.4f} ± {x[1]:.4f}')
 print(f'Price spread: {np.std(results[:, 0], ddof=1):.4f}')

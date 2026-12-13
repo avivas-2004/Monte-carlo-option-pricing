@@ -4,15 +4,12 @@ import matplotlib.pyplot as plt
 from functions import mc_call, bs_call, mc_asset_or_nothing, underlying_asset
 from pathlib import Path
 
-seed = 12345
-
 S_0, r, std, T= 100, 0.03, 0.2, 1
 N_arr = np.array([1e3, 1e4, 1e5, 1e6])
+seed_arr = np.array([21543, 2149, 5332, 123])
 
 K=100
 
-
-rng = np.random.default_rng(seed)
 p = np.empty(len(N_arr))
 C_pos = np.empty(len(N_arr))
 p_error = np.empty(len(N_arr))
@@ -22,11 +19,10 @@ MC_error = np.empty(len(N_arr))
 d1 = (np.log(S_0/K) + (r + std**2 / 2) * T)/std/np.sqrt(T)
 d2 = d1 - std*np.sqrt(T)
 
-for i, N in enumerate(N_arr):
-    Z = rng.normal(0, 1, size=int(N))
-    S_T = underlying_asset(S_0=S_0, r=r,std=std,T=T, Z=Z)
-    p[i], C_pos[i], p_error[i], C_error[i] = mc_asset_or_nothing(S_0=S_0, K=K, r=r,std=std,T=T, Z=Z)
-    MC_error[i] = mc_call(S_0=S_0, K=K, r=r, std=std, T=T, Z=Z, N=N)[1]
+for i, (N, seed) in enumerate(zip(N_arr, seed_arr)):
+    S_T = underlying_asset(S_0=S_0, r=r,std=std,T=T, N=int(N), seed=seed)
+    p[i], C_pos[i], p_error[i], C_error[i] = mc_asset_or_nothing(S_0=S_0, K=K, r=r,std=std,T=T, N=int(N), seed=seed)
+    MC_error[i] = mc_call(S_0=S_0, K=K, r=r, std=std, T=T, N=int(N), seed=seed)[1]
 
 MC_price = C_pos - K*np.exp(-r*T)*p
 BS_price = bs_call(S_0=S_0, K=K, r=r, std=std, T=T)
