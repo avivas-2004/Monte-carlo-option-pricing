@@ -1,0 +1,61 @@
+\clearpage
+\section*{Check values}
+\begin{checkbox}
+Monte Carlo values depend on your seed. What must hold is that your numbers are within about
+3 standard errors of these.
+\end{checkbox}
+
+\block{Stages 1 and 2: Black--Scholes}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$K$ & $d_1$ & $d_2$ & $N(d_2)$ & $S_0N(d_1)$ & Price \\ \midrule
+80  & 1.3657  & 1.1657  & 0.8781 & 91.3986 & 23.2240 \\
+100 & 0.2500  & 0.0500  & 0.5199 & 59.8706 & 9.4134 \\
+120 & $-0.6616$ & $-0.8616$ & 0.1945 & 25.4111 & 2.7666 \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small The standard deviation of the discounted payoff at $K=100$ is about 14.1, so the s.e.\ at $N=100{,}000$ is about 0.045.}
+
+\block{Stage 3: convergence ($K=100$)}
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$N$ & 1{,}000 & 10{,}000 & 100{,}000 & 1{,}000{,}000 \\ \midrule
+Expected s.e. & $\approx0.45$ & $\approx0.14$ & $\approx0.045$ & $\approx0.014$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small Fitted slope $\approx-0.50$. The $|\text{MC}-\text{BS}|$ points scatter around the line, usually below it.}
+
+\block{Stage 4: antithetic variates}
+At equal payoff evaluations, the variance reduction factor for the $K=100$ call is about 1.8.
+The gain is real but modest, because the call payoff is convex but not close to linear in $Z$.
+
+\block{Stage 5: path-dependent options}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lcl@{}}
+\toprule
+Option & Reference & Note \\ \midrule
+European call & 9.413 & Closed form \\
+Arithmetic Asian call, $m=12$ & $\approx5.65$ & MC, s.e.\ $\approx0.013$; geometric Asian closed form 5.435 \\
+Up-and-out, $B=130$, $m=12$ & $\approx4.02$ & MC, s.e.\ $\approx0.016$ \\
+Up-and-out, $B=130$, $m=52$ & $\approx3.64$ & MC, s.e.\ $\approx0.015$ \\
+Up-and-out, $B=130$, $m=252$ & $\approx3.42$ & MC, s.e.\ $\approx0.014$ \\
+Up-and-out, continuous & 3.203 & Closed form; discrete prices approach it from above \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\block{Concept pointers}
+\begin{description}[leftmargin=2.2em,style=sameline,itemsep=2pt]
+  \item[2.3] The risk-neutral probability that $S_T>K$, in the world where the stock grows at $r$.
+  \item[2.4] As $\sigma\to0$, $C\to\max(S_0-Ke^{-rT},0)$. As $K\to0$, $C\to S_0$: a zero-strike call is the stock.
+  \item[4.1] The two payoffs in a pair are negatively correlated, so treating them as independent misstates the error.
+  \item[4.3] No: $f(Z)=f(-Z)$, so the mirror adds no new information and the covariance term is as large as possible.
+  \item[5.1] Averaging lowers volatility: the average of the path varies less than its endpoint.
+  \item[5.2] It falls. A path can cross $B$ between monitoring dates and come back, so a discrete check misses some knock-outs.
+\end{description}

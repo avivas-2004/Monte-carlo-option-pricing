@@ -1,0 +1,51 @@
+\stage{4}{Variance reduction: antithetic variates}{Get a smaller error for the same number of payoff evaluations, and measure the gain honestly.}
+
+If $Z$ is standard normal, so is $-Z$. Pair each draw with its mirror and average the two payoffs:
+\begin{keyeq}
+$\displaystyle Y_i=\tfrac12\big[f(Z_i)+f(-Z_i)\big],\quad i=1,\dots,N/2,\qquad
+\text{price}\approx\overline Y,\qquad \text{s.e.}=\frac{\operatorname{std}(Y)}{\sqrt{N/2}}$
+\end{keyeq}
+
+\block{Concepts}
+\question{4.1}{The pairs are independent of each other, but the two halves of a pair are not. Why must the s.e.\ be computed from the $N/2$ pair averages and not from all $N$ payoffs?}
+\begin{answer}
+Because of the correlation between $f(Z)$ and $f(-Z)$, we cannot directly use the same s.e.\ formula from earlier stages. This is because in order to reach the $\sigma / \sqrt{N}$ relationship we had to assume that the measurements were independent, now that they are not this is no longer valid. By taking the average of the pairs and calculating the standard deviation of that we can use the aforementioned formula because now each measurement is independent, but there is only $N/2$ of them.
+\end{answer}
+
+\question{4.2}{$\operatorname{Var}(Y)=\tfrac14\big[\operatorname{Var}f(Z)+\operatorname{Var}f(-Z)+2\operatorname{Cov}(f(Z),f(-Z))\big]$. When does this help, and why does it help for a call payoff?}
+\begin{answer}
+This formula helps when the covariance between $f(Z)$ and $f(-Z)$ is negative because it can reduce the variance of the random variable by a considerable amount. Notice that in plain Monte Carlo the variance for a pair of data was $\sigma^2/2$, but now since $f(Z)$ and $f(-Z)$ have the same variance, we have that $\operatorname{Var}(Y) = \left( \sigma^2 + \operatorname{Cov} \right)/2$ so any negative covariance will improve the result. It helps for a call payoff because $Z$ follows a symmetric distribution, but $S_T$ is an exponential and therefore a monotone function of $Z$ and the payoff $f(Z)=\max(S_T-K, 0)$ is non-decreasing. Hence, when $f(Z)$ is small $f(-Z)$ tends to be bigger in comparison and vice versa. In other words, $f(Z)$ and $f(-Z)$ are negatively correlated.
+\end{answer}
+
+\question{4.3}{Would antithetics help for a payoff that is symmetric in $Z$, such as $Z^2$? Why?}
+\begin{answer}
+Antithetics would not help for a payoff that is symmetric because in that case $f(Z)=f(-Z)$, so the correlation between the two variables is positive, and we would end up with a higher variance than $\sigma^2/2$. Notice that both variables are now effectively the same, so now $\operatorname{Covar}(f(Z), f(-Z))=\operatorname{Var}(f(Z))=\sigma^2$. Using the same formula as before we reach $\operatorname{Var}(Y)=\sigma^2$, which double that of plain Monte Carlo $\sigma^2/2$ meaning that we have effectively doubled the variance at the same cost.
+\end{answer}
+
+\block{Code}
+\begin{tasks}
+\task{4a}{Write \texttt{mc\_call\_antithetic(\ldots, N, seed)} using $N/2$ draws and their mirrors, so both methods use $N$ payoff evaluations.} % chktex 36
+\task{4b}{Compute the variance reduction factor ${(\text{plain s.e.}/\text{antithetic s.e.})}^2$ at equal $N$.}
+\task{4c}{Time both methods with \texttt{time.perf\_counter} and compare the error per second, not only the error.}
+\end{tasks}
+
+\block{Results ($K=100$, $N=1{,}000{,}000$ payoff evaluations)}
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & Price & $\pm$ s.e. & Runtime (s) & Reduction factor \\ \midrule
+Plain Monte Carlo & \ans{} & \ans{} & \ans{} & 1 \\
+Antithetic        & \ans{} & \ans{} & \ans{} & \ans{} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{stretchbox}
+\textbf{Control variate.} $\E[e^{-rT}S_T]=S_0$ exactly. Use the discounted $S_T$ as a control:
+estimate $b=\operatorname{Cov}(\text{payoff},S_T)/\operatorname{Var}(S_T)$, then average
+$\text{payoff}-b\,(e^{-rT}S_T-S_0)$. Compare its reduction factor with antithetics.
+\end{stretchbox}
+\begin{answer}[title={Stretch notes (optional)},fonttitle=\small\bfseries,colbacktitle=accent!60]
+
+\end{answer}

@@ -1,0 +1,31 @@
+% =====================================================================
+%  Monte Carlo option pricing: project workbook
+%  Compile with:  latexmk -pdf main.tex     (or pdflatex main.tex twice)
+% =====================================================================
+\documentclass[11pt]{article}
+\usepackage{preamble}
+
+% ---- Settings you can change --------------------------------------
+\newcommand{\myname}{Andrés Alfredo Vivas Lacayo}
+% Reveal the answer key at the end (only once your answers are written):
+\showcheckvaluesfalse%
+% --------------------------------------------------------------------
+
+\begin{document}
+
+\input{results/stage1}
+\input{results/stage2}
+\input{results/stage3}
+
+\input{stages/00-overview}
+\input{stages/01-first-price}
+\input{stages/02-black-scholes}
+\input{stages/03-convergence}
+\input{stages/04-antithetic}
+\input{stages/05-path-dependent}
+\input{stages/06-finishing}
+\ifshowcheckvalues%
+  \input{stages/99-check-values}
+\fi
+
+\end{document}

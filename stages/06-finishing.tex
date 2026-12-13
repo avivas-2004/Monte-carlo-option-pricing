@@ -1,0 +1,45 @@
+\clearpage
+\section*{Finishing the project}
+{\color{muted}Turn the work into something a recruiter can read in two minutes.}
+
+\block{README checklist}
+\begin{donewhen}
+  \item One-paragraph summary: what the project does and what it shows.
+  \item The model and the Black--Scholes formula, written cleanly.
+  \item A table comparing Monte Carlo with Black--Scholes for three strikes, with standard errors.
+  \item The convergence plot from stage 3, with the fitted slope.
+  \item The variance reduction factor from stage 4 and what it means for runtime.
+  \item Asian and barrier prices, the barrier plot, and one sentence on discretisation bias.
+  \item How to run it: \texttt{pip install -r requirements.txt} and one command per experiment.
+  \item What you would do next: Greeks, control variates, Heston model, quasi-random numbers.
+\end{donewhen}
+
+\block{Code quality checklist}
+\begin{donewhen}
+  \item Functions with docstrings and no hard-coded parameters inside them.
+  \item A fixed seed for every reported number, so results are reproducible.
+  \item At least one test: \texttt{bs\_call} matches a textbook value, and Monte Carlo is within 3 s.e.\ of it.
+  \item Clean commit history: one commit per stage, with clear messages.
+\end{donewhen}
+
+\block{Interview preparation}
+Explain each of these in two or three sentences, without notes.
+
+\question{I.1}{Why is the drift $r$ and not the real expected return?}
+\begin{answer}
+
+\end{answer}
+\question{I.2}{Why does the error fall like $1/\sqrt N$, and what does that cost?}
+\begin{answer}
+
+\end{answer}
+\question{I.3}{Why are discretely monitored barrier prices biased?}
+\begin{answer}
+
+\end{answer}
+
+\block{Add the project to your CV}
+Draft one line for the Projects section, with the numbers you got:
+\begin{answer}
+
+\end{answer}

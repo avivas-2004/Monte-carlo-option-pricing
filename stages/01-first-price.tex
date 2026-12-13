@@ -1,0 +1,70 @@
+\stage{1}{A first Monte Carlo price}{Simulate the stock at maturity, average the discounted payoff, and attach an error bar.}
+
+\begin{keyeq}
+$\displaystyle S_T = S_0\exp\!\Big(\big(r-\tfrac{\sigma^2}{2}\big)T+\sigma\sqrt T\,Z\Big),\quad Z\sim N(0,1),
+\qquad C=e^{-rT}\,\E\big[\max(S_T-K,0)\big]$
+\end{keyeq}
+
+\block{Concepts}
+\question{1.1}{Why does the simulation use the risk-free rate $r$ as the drift, and not the stock's real expected return? Give the hedging argument in two or three sentences.}
+\begin{answer}
+    Because an option can always be replicated using cash and the underlying stock, the option can always be hedged 
+    and its price has to be what it costs to build the hedge. Since this price is not related to the stock's performance, 
+    we can assume that the stock lives in a risk-free world where every investment makes a return of r. This will give
+    the same price for the option but is much computationally easier to calculate.
+\end{answer}
+
+\question{1.2}{Show that $\E[e^{aZ}]=e^{a^2/2}$, and use it to explain the $-\sigma^2/2$ term.}
+\begin{answer}
+Z has density $\varphi(z) = \frac{1}{\sqrt{2\pi}} e^{\frac{-z^2}{2}}$, so $E[e^{aZ}] = \int e^{az} \frac{1}{\sqrt{2\pi}} e^{-z^2/2} \, dz$. \\
+    Completing squares: $\frac{-z^2}{2} + az = \frac{-{(z - a)}^2}{2} + \frac{a^2}{2}$
+
+    Therefore: $E[e^{aZ}] = e^{a^2/2} \int \frac{1}{\sqrt{2\pi}} e^{\frac{-{(z-a)}^2}{2}} dz$ \\
+    Which means that $E[e^{aZ}] = e^{a^2/2}$
+
+    Now, we are looking for the value of m in $S_T = S_0 \exp(m T + \sigma\sqrt{T}Z)$ and hence $E[S_T] = S_0 \exp(m T) E[\exp(\sigma \sqrt{T}Z)]$
+    and under the pricing measure in the risk-free world we need: $E[S_T] = S_0 e^{rT}$.
+
+    Using the formula for $E[e^{aZ}]$ we arrive at $m = r - \frac{\sigma^2}{2}$
+
+    Finally, $S_T = S_0 \exp(rT-\frac{\sigma^2 T}{2}) e^{\sigma \sqrt{T}Z}$.
+\end{answer}
+
+\question{1.3}{Why can $S_T$ be sampled in one step? For which kind of option is that not enough?}
+\begin{answer}
+    We don't need to sample small time steps because the differential equation that describes S has an exact analytic 
+    solution (given by Ito's Lemma), therefore we can just sample it directly and there is no need to approximate 
+    small time.
+\end{answer}
+
+\block{Code}
+\begin{tasks}
+\task{1a}{Write \texttt{mc\_call (S0, K, r, sigma, T, N, seed)} returning the price and its standard error.}
+\task{1b}{Run it for at least 5 seeds. Compare the spread of the prices with the standard error it reports.}
+\end{tasks}
+\begin{hint}
+Use \texttt{np.random.default\_rng (seed)}, \texttt{np.maximum} and \texttt{.std (ddof=1)}.
+Draw exactly $N$ samples and divide by $\sqrt N$ from the same variable.
+\end{hint}
+
+\block{Results ($K=100$, $N=100{,}000$)}
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}p{4cm}p{3.5cm}p{3.5cm}@{}}
+\toprule
+\textbf{Seed} & \textbf{Price} & \textbf{$\pm$ s.e.} \\ \midrule
+\ans{\seedA} & \ans{\priceA} & \ans{\seA} \\
+\ans{\seedB} & \ans{\priceB} & \ans{\seB} \\
+\ans{\seedC} & \ans{\priceC} & \ans{\seC} \\
+\ans{\seedD} & \ans{\priceD} & \ans{\seD} \\
+\ans{\seedE} & \ans{\priceE} & \ans{\seE} \\ \midrule
+Std of the 5 prices & \ans{\priceSpread} & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{donewhen}
+  \item The function returns both price and s.e.
+  \item The spread across seeds is about the size of the s.e.
+  \item The price is within about 2 s.e.\ of 9.41.
+\end{donewhen}

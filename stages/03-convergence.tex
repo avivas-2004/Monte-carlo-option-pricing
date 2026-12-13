@@ -1,0 +1,52 @@
+\stage{3}{How fast does it converge?}{Measure the error as $N$ grows, and confirm the $1/\sqrt N$ law on a log-log plot.}
+
+\block{Concepts}
+\question{3.1}{Why does the standard error of a sample mean scale like $1/\sqrt N$? Which theorem is behind it?}
+\begin{answer}
+Using linearity of expectation, as we add many independent variables together the mean of the new variable is the mean of the means of the individual variables, which in this case is the same as the mean of any individual variable because they have the same mean. The variance, on the other hand scales like 1/N, therefore the standard deviation scales like $1/\sqrt{N}$. To prove this we can do the following procedure:
+\[
+ \operatorname{Var} \left( \frac{X_1 + X_2 + \dots + X_N }{N} \right) = \frac{\operatorname{Var} \left( X_1 \right)}{N^2} + \dots + \frac{\operatorname{Var}\left(X_N \right)}{N^2} = \frac{N\sigma^2}{N^2} = \frac{\sigma^2}{N}
+\]
+
+The central limit theorem tells that the sum of the independent variables behaves itself as normal distribution.
+
+\end{answer}
+
+\question{3.2}{To make the error 10 times smaller, how much larger must $N$ be? What does that imply about cost?}
+\begin{answer}
+To make the error 10 times smaller we have to make $N$ 100 times bigger because the error scales like $1/\sqrt{N}$. This implies that as $N$ grows we have diminishing returns for making it bigger, whereas the cost grows linearly with $N$, so there is a trade-off between accuracy and cost. 
+\end{answer}
+
+\question{3.3}{The standard error and the actual error $|\text{MC}-\text{BS}|$ are different things. What is the difference, and why can the actual error sometimes be much smaller than the s.e.?}
+\begin{answer}
+The standard error describes how the estimates of the Monte Carlo simulation would move if we reran the simulations, while the actual error describes the difference between the average of the Monte Carlo simulations and the exact value calculated using Black-Scholes. The actual error can be much smaller than the s.e.\ because it is calculated from this one run, which could just so happen to be one close to the exact value. The standard error on the other hand, gives us an idea of how spread apart the runs are in general, so it will barely change from run to run. Notice that in stage 1 we ran the simulation with different seeds, but the standard error did not move very much. The real error might be smaller if we get lucky and bigger if we are unlucky. In real problems there is no exact answer so the only error we can calculate is the s.e.
+\end{answer}
+
+\block{Code}
+\begin{tasks}
+\task{3a}{For $K=100$, run $N=10^3,10^4,10^5,10^6$. Record price, s.e.\ and $|\text{MC}-\text{BS}|$.}
+\task{3b}{Plot s.e.\ against $N$ with \texttt{plt.loglog}, add $|\text{MC}-\text{BS}|$ as points, and a reference line $\propto 1/\sqrt N$.}
+\task{3c}{Fit the slope of $\log(\text{s.e.})$ against $\log N$ with \texttt{np.polyfit}. Save the figure as \texttt{figures/convergence.pdf}.}
+\end{tasks}
+
+\block{Results ($K=100$)}
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$N$ & MC price & $\pm$ s.e. & $|\text{MC}-\text{BS}|$ & $|\text{MC}-\text{BS}|/\text{s.e.}$ \\ \midrule
+1{,}000       & \ans{\threePriceThousand} & \ans{\threeSeThousand} & \ans{\threeErrThousand} & \ans{\threeRatioThousand} \\
+10{,}000      & \ans{\threePriceTenThousand} & \ans{\threeSeTenThousand} & \ans{\threeErrTenThousand} & \ans{\threeRatioTenThousand} \\
+100{,}000     & \ans{\threePriceHundredThousand} & \ans{\threeSeHundredThousand} & \ans{\threeErrHundredThousand} & \ans{\threeRatioHundredThousand} \\
+1{,}000{,}000 & \ans{\threePriceMillion} & \ans{\threeSeMillion} & \ans{\threeErrMillion} & \ans{\threeRatioMillion} \\ \midrule
+\multicolumn{2}{@{}l}{Fitted slope} & \ans{$\threeSlope$} & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\maybefigure{figures/convergence.pdf}{Standard error and actual error against $N$.}
+
+\begin{donewhen}
+  \item The fitted slope is close to $-0.5$.
+  \item The figure has labelled axes, a legend and a title.
+\end{donewhen}

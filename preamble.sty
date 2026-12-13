@@ -1,0 +1,103 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{preamble}[2026/11/30 Monte Carlo workbook styles]
+
+% ---------------- Packages ----------------
+\RequirePackage[a4paper,margin=2.2cm,headheight=14pt]{geometry}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{lmodern}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{xcolor}
+\RequirePackage{booktabs,array,tabularx}
+\RequirePackage{enumitem}
+\RequirePackage{graphicx}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{listings}
+\RequirePackage{fancyhdr}
+\RequirePackage[hidelinks]{hyperref}
+
+% ---------------- Colours ----------------
+\definecolor{accent}{HTML}{1F4E8C}
+\definecolor{accentbg}{HTML}{EAF1FA}
+\definecolor{hintbg}{HTML}{FFF6E0}
+\definecolor{hintbr}{HTML}{E0B34A}
+\definecolor{keybg}{HTML}{EEF7EE}
+\definecolor{keybr}{HTML}{5A9A5A}
+\definecolor{muted}{HTML}{5B6675}
+
+% ---------------- Page style ----------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\small\color{muted}Monte Carlo option pricing \textperiodcentered\ Project workbook}
+\fancyfoot[R]{\small\color{muted}Page \thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+% ---------------- Switches ----------------
+% \showcheckvaluestrue in main.tex reveals the answer key.
+\newif\ifshowcheckvalues
+
+% ---------------- Maths shortcuts ----------------
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Ncdf}{N}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+
+% ---------------- Stage heading ----------------
+\newcommand{\stage}[3]{%
+  \clearpage
+  {\small\bfseries\color{accent}STAGE #1 OF 5}\par\vspace{-2pt}
+  \section*{#2}\addcontentsline{toc}{section}{Stage #1: #2}
+  \vspace{-8pt}{\color{muted}#3}\par\medskip}
+
+\newcommand{\block}[1]{\subsection*{\color{accent}#1}}
+
+% ---------------- Boxes ----------------
+\newtcolorbox{keyeq}{colback=accentbg,colframe=accentbg,borderline west={3pt}{0pt}{accent},
+  sharp corners,boxrule=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,halign=center}
+
+\newtcolorbox{hint}{colback=hintbg,colframe=hintbr,boxrule=0.6pt,sharp corners,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fontupper=\small,
+  before upper={\textbf{Hints, not answers.}\ }}
+
+\newtcolorbox{stretchbox}{colback=accentbg,colframe=accent,boxrule=0.6pt,sharp corners,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fontupper=\small,
+  before upper={\textbf{Stretch (optional).}\ }}
+
+% Question: \question{1.1}{Text of the question}
+\newcommand{\question}[2]{\par\medskip\textbf{\color{accent}#1}\quad #2\par\nopagebreak}
+
+% Answer box. Write your answer between \begin{answer} and \end{answer}.
+% An empty box shows a faint prompt and keeps a minimum height so it is easy to see.
+\newtcolorbox{answer}[1][]{enhanced,breakable,colback=white,colframe=accent!35,
+  boxrule=0.5pt,arc=2pt,left=7pt,right=7pt,top=5pt,bottom=5pt,
+  height from=1.6cm to 30cm,
+  #1}
+
+% Use inside a table cell or a blank: \ans{0.5199}. Empty \ans{} leaves a blank line.
+\newcommand{\ans}[1]{\ifx\relax#1\relax\rule{1.6cm}{0.4pt}\else\textcolor{accent}{#1}\fi}
+
+% Task table: \begin{tasks} \task{1a}{...} \end{tasks}
+\newenvironment{tasks}{\par\smallskip\renewcommand{\arraystretch}{1.35}%
+  \tabularx{\linewidth}{@{}>{\bfseries}p{1cm}X@{}}\toprule}{\bottomrule\endtabularx\par\smallskip}
+\newcommand{\task}[2]{#1 & #2\\}
+
+% Checklist: \begin{donewhen} \item ... \end{donewhen}. Use \item[$\boxtimes$] when finished.
+\newenvironment{donewhen}{\par\smallskip\textbf{Done when}\begin{itemize}[label=$\square$,leftmargin=1.4em,itemsep=1pt]}{\end{itemize}}
+
+% Check values block, shown only with \showcheckvaluestrue
+\newenvironment{checkbox}{\begin{tcolorbox}[colback=keybg,colframe=keybr,boxrule=0.6pt,sharp corners]}{\end{tcolorbox}}
+
+% Include a figure only if the file exists, otherwise show a placeholder.
+\newcommand{\maybefigure}[2]{%
+  \IfFileExists{#1}{\begin{center}\includegraphics[width=0.85\linewidth]{#1}\\[2pt]{\small\color{muted}#2}\end{center}}%
+  {\begin{tcolorbox}[colback=white,colframe=muted!40,boxrule=0.5pt,height=4.5cm,valign=center,halign=center]
+   {\color{muted}\small Figure not found: \texttt{\detokenize{#1}}\\ Save it from your Python script and recompile.}\end{tcolorbox}}}
+
+% ---------------- Code listings ----------------
+\lstset{basicstyle=\ttfamily\small,keywordstyle=\color{accent}\bfseries,commentstyle=\color{muted}\itshape,
+  stringstyle=\color{keybr!80!black},frame=single,rulecolor=\color{muted!40},breaklines=true,
+  columns=fullflexible,keepspaces=true,language=Python,showstringspaces=false}
+
+\endinput

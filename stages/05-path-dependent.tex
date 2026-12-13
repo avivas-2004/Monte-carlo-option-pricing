@@ -1,0 +1,56 @@
+\stage{5}{Beyond Black--Scholes: path-dependent options}{Simulate whole paths to price options whose payoff depends on more than $S_T$.}
+
+Split $[0,T]$ into $m$ equal steps of size $\Delta t=T/m$. GBM can still be sampled exactly at each step:
+\begin{keyeq}
+$\displaystyle S_{t+\Delta t}=S_t\exp\!\Big(\big(r-\tfrac{\sigma^2}{2}\big)\Delta t+\sigma\sqrt{\Delta t}\,Z\Big),\quad\text{one new $Z$ for every step}$
+\end{keyeq}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Option & Payoff & Monitoring \\ \midrule
+Arithmetic Asian call & $\max(A-K,0)$, with $A$ the average of $S$ at the $m$ dates & $m=12$ \\
+Up-and-out call, $B=130$ & $\max(S_T-K,0)$ if the path never reaches $B$, else 0 & $m=12,52,252$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\block{Concepts}
+\question{5.1}{Why is the Asian call cheaper than the European call with the same strike?}
+\begin{answer}
+
+\end{answer}
+
+\question{5.2}{As you monitor the barrier more often ($m=12\to252$), does the up-and-out price rise or fall? Why does even $m=252$ overestimate the continuously monitored price?}
+\begin{answer}
+
+\end{answer}
+
+\block{Code}
+\begin{tasks}
+\task{5a}{Write \texttt{simulate\_paths(S0, r, sigma, T, m, N, seed)} returning an $N\times m$ array. Use \texttt{np.cumsum} on the log increments, no loops.}
+\task{5b}{Price the Asian call with $m=12$. Report price $\pm$ s.e.\ and compare with the European price.}
+\task{5c}{Price the up-and-out call for $m=12,52,252$. Save a plot of price against $m$ as \texttt{figures/barrier.pdf}.}
+\end{tasks}
+\begin{hint}
+Check \texttt{simulate\_paths} first: the last column must reproduce your stage 1 European price.
+For the barrier, \texttt{paths.max(axis=1) < B} gives the surviving paths. Use $N=200{,}000$ to keep memory reasonable.
+\end{hint}
+
+\block{Results}
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}lccp{5cm}@{}}
+\toprule
+Option & $m$ & Price $\pm$ s.e. & Comment \\ \midrule
+European call (check) & 12  & \ans{} & \ans{} \\
+Arithmetic Asian call & 12  & \ans{} & \ans{} \\
+Up-and-out call       & 12  & \ans{} & \ans{} \\
+Up-and-out call       & 52  & \ans{} & \ans{} \\
+Up-and-out call       & 252 & \ans{} & \ans{} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\maybefigure{figures/barrier.pdf}{Up-and-out price against the number of monitoring dates.}

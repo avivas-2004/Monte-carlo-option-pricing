@@ -1,0 +1,93 @@
+\stage{2}{Black-Scholes, the closed form}{Implement the formula, understand where each term comes from, and confirm both by simulation.}
+
+\begin{keyeq}
+$\displaystyle C=S_0N(d_1)-Ke^{-rT}N(d_2),\qquad
+d_1=\frac{\ln(S_0/K)+(r+\sigma^2/2)T}{\sigma\sqrt T},\qquad d_2=d_1-\sigma\sqrt T$
+\end{keyeq}
+
+\block{Derivation}
+Split the payoff:
+\[
+C=e^{-rT}\,\E\big[S_T\,\ind{S_T>K}\big]-Ke^{-rT}\,\Prob(S_T>K).
+\]
+
+\question{2.1}{Show that $S_T>K \iff Z>-d_2$, and hence $\Prob(S_T>K)=N(d_2)$.}
+\begin{answer}
+Given that $S_T \propto e^{\sigma \sqrt{T}Z}$, $S_T$ is strictly increasing with $Z$. 
+Then, if there is a value of $S_T$ that satisfies $S_T = K$, then $S_T>K$ can be true if and only if $Z>x$ where $x$ is a value $x$ such that $S_T=K$. Therefore, for $S_T$ = K, Z=x:
+\[
+\frac{K}{S_0} = \exp(T(r-\frac{\sigma^2}{2})+\sigma \sqrt{T}x) \rightarrow x=\frac{\log{(K/S_0)}-T(r-\sigma^2/2)}{\sigma \sqrt{T}}
+\]
+Using that $-\log(S_0/K)=\log(K/S_0)$ we reach the following:
+\[
+d_2 = \frac{\log{(S_0/K)} + T(r + \sigma^2/2) - \sigma^2 T}{\sigma \sqrt{T}} = \frac{\log{(S_0/K)} + T(r-\sigma^2/2)}{\sigma \sqrt{T}}=-x
+\]
+
+This proves that $S_T>K \iff Z>-d_2$.
+
+Now, $\Prob(S_T>K)=\Prob(Z>-d_2)$ and since the normal distribution is symmetric we know that $\Prob(Z>-d_2)=\Prob(Z<d_2)$. Therefore, $\Prob(S_T>K)=\Prob(Z<d_2)=N(d_2)$.
+
+\end{answer}
+
+\question{2.2}{Using $e^{az}\varphi(z)=e^{a^2/2}\varphi(z-a)$ with $a=\sigma\sqrt T$, show that $e^{-rT}\E[S_T\,\ind{S_T>K}]=S_0N(d_1)$.}
+\begin{answer}
+To solve this problem we first note that $\E[S_T, \ind{S_T>K}]$ is the expected value of a function that is  equal to $S_T$ when $S_T$ is greater than $K$ and 0 otherwise. In other words, it is the average of $S_T$ assuming that whenever $S_T<K$ then $S_T = 0$. Since the only random variable in this formula is $Z$, the density function will be $\varphi (z)$. Remember we saw in 2.1 that if $S_T > K$ then it must be that $z>-d_2$, so this will be the lower bound of our integral. Hence,
+\[
+\E[S_T \ind{S_T>K}] = \int_{-d_2}^{\infty} S_0 \exp(T(r-\sigma^2/2) + \sigma \sqrt{T}z)\varphi (z) dz = S_0e^{T(r-\sigma^2/2)}\int_{-d_2}^{\infty} e^{\sigma \sqrt{T}z}\varphi(z)dz 
+\]
+
+\[
+\E[S_T \ind{S_T>K}] = S_0e^{T(r-\sigma^2/2)}\int_{-d_2}^{\infty} e^{\frac{\sigma^2 T}{2}}\varphi(z-\sigma \sqrt{T})dz 
+\]
+
+Performing the transformation $u = z-a, du=dz$:
+\[
+\E[S_T, \ind{S_T>K}] = S_0 e^{Tr}\int_{-d_2-\sigma \sqrt{T}}^{\infty} \varphi(u)du
+\]
+Using that $d_2=d_1-\sigma\sqrt T$ and the symmetric properties of the normal distribution:
+\[
+\E[S_T, \ind{S_T>K}] = S_0e^{Tr}\int_{d1}^{\infty}\varphi(u)du=S_0e^{Tr}\int_{-\infty}^{d1}\varphi(u)du
+\]
+Then,
+\[
+e^{-rT}\E[S_T, \ind{S_T>K}]=S_0N(d_1)
+\]
+\end{answer}
+
+\block{Concepts}
+\question{2.3}{What does $N(d_2)$ represent, and under which probability measure?}
+\begin{answer}
+$N(d_2)$ represents the probability that the price of the underlying asset is higher than the strike price at maturity under the probability measure of the risk-free world (risk-neutral measure).
+\end{answer}
+
+\question{2.4}{Limit checks: what should $C$ tend to as $\sigma\to0$, and as $K\to0$? Verify both numerically.}
+\begin{answer}
+As $\sigma$ goes to 0 $S_T$ approaches the value of the underlying asset in the risk free world at time T. Meaning that the price of the underlying asset grows exponentially with the risk-free rate as $S_T=S_0e^{rT}$. Therefore, $C=\max(S_0-e^{-rT}K, 0)$, hence the expected value becomes just a constant, since there is no more risk involved.
+
+If $K \to 0$ then $S_T$ stays the same because it does not depend on $K$ but $C=S_0$ meaning that the payout at T is worth today what the underlying asset is worth today. This can be checked using the functions we used and in the last stage, and we can see if $K$ goes to 0 the payout at T is worth the same as the initial value of the asset and $\sigma$ goes to 0 for $S_0$=100, r=0.02, T=1, $\sigma=10^{-8}$ and $K=90$ we get $S_T=102.02$ and $C \to 11.782$ and for $K=110$ we get $S_T=102.02$ and $C=0$. While for $K \to 0$ $C \to 100$.
+\end{answer}
+
+\block{Code}
+\begin{tasks}
+\task{2a}{Write \texttt{bs\_call(S0, K, r, sigma, T)} using \texttt{scipy.stats.norm.cdf}. Remember to \texttt{return} the value.} % chktex 36
+\task{2b}{With one $Z$ array, estimate $\Prob(S_T>K)$ and $e^{-rT}\E[S_T\ind{S_T>K}]$, each with its s.e., and compare with $N(d_2)$ and $S_0N(d_1)$.}
+\task{2c}{Compare Monte Carlo with Black-Scholes for $K=80,100,120$ and compute each $z$-score.}
+\end{tasks}
+
+\block{Results}
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$K$ & $\Prob(S_T>K)$: MC & $N(d_2)$ & MC price $\pm$ s.e. & BS price & $z$-score \\ \midrule
+80  & \ans{\twoPEighty} & \ans{\twoNdTwoEighty} & \ans{\twoPriceEighty{} $\pm$ \twoSeEighty} & \ans{\twoBSEighty} & \ans{\twoZEighty} \\
+100 & \ans{\twoPHundred} & \ans{\twoNdTwoHundred} & \ans{\twoPriceHundred{} $\pm$ \twoSeHundred} & \ans{\twoBSHundred} & \ans{\twoZHundred} \\
+120 & \ans{\twoPOneTwenty} & \ans{\twoNdTwoOneTwenty} & \ans{\twoPriceOneTwenty{} $\pm$ \twoSeOneTwenty} & \ans{\twoBSOneTwenty} & \ans{\twoZOneTwenty} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{donewhen}
+  \item \texttt{bs\_call} gives 9.4134 for $K=100$.
+  \item Every $|z|$-score is below about 3.
+\end{donewhen}
