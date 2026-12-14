@@ -54,3 +54,17 @@ def mc_call_antithetic(S_0, K, r, std, T, N, seed):
     error = np.exp(-r*T) * payoff_avg.std(ddof=1)/np.sqrt(N//2)
     return np.array([price, error])
 
+def mc_call_control_variate(S_0, K, r, std, T, N, seed):
+    rng = np.random.default_rng(seed)
+    Z = rng.normal(0, 1, size=N)
+    S_T = S_0 *  np.exp((r - std**2 / 2)*T + std*np.sqrt(T)*Z)
+
+    payoffs = np.maximum(S_T - K, 0)
+    discounted_payoffs = np.exp(-r*T) * payoffs
+    C = np.exp(-r*T)*S_T
+    cov_mat = np.cov(discounted_payoffs, C)
+    b = cov_mat[0, 1]/ cov_mat[1, 1]
+    corrected = discounted_payoffs - b*(C-S_0)
+    price = corrected.mean()
+    error = corrected.std(ddof=1)/np.sqrt(N)
+    return np.array([price, error]) 

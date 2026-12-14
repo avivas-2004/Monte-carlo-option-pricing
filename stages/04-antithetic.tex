@@ -47,5 +47,9 @@ estimate $b=\operatorname{Cov}(\text{payoff},S_T)/\operatorname{Var}(S_T)$, then
 $\text{payoff}-b\,(e^{-rT}S_T-S_0)$. Compare its reduction factor with antithetics.
 \end{stretchbox}
 \begin{answer}[title={Stretch notes (optional)},fonttitle=\small\bfseries,colbacktitle=accent!60]
+Using the Control variate we get a much better result than with the antithetic Monte Carlo. Our variance reduction factor grows to 5.93 and the efficiency grows to 896 308 $\text{price}^{-2}s^{-1}$ compared to the 438 509 $\text{price}^{-2}s^{-1}$ from antithetic Monte Carlo, so this is a much more efficient method by a factor of 2.1. It is also more efficient than plain Monte Carlo by a factor of about 4.1.
 
+The reason for this is that this method fits a straight line through the discounted payoff plotted against the discounted stock price and only keeps the distance from the points to the line. By subtracting $S_0$ from $C$, which effectively is the same as subtracting its true mean, we can shift the noise without shifting the mean by scaling the result using the slope of the fit. This in turn removes some of the noise from the payoff.
+
+In other words, while the antithetic method only takes advantage of the symmetry in $Z$ variable, the control variate uses how closely the stock follows the payoff, which explains a larger portion of the noise.
 \end{answer}
