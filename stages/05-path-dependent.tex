@@ -50,7 +50,7 @@ For the barrier, \texttt{paths.max(axis=1) < B} gives the surviving paths. Use $
 Option & $m$ & Price $\pm$ s.e. & Comment \\ \midrule
 European call (check) & 12  & \ans{\fivePriceCheck{} $\pm$ \fiveSeCheck} & \ans{Within 3 s.e.\ of the exact BS result (9.413)} \\
 Arithmetic Asian call & 12  & \ans{\fivePriceAsian{} $\pm$ \fiveSeAsian} & \ans{Cheaper than the European call, as expected} \\
-Up-and-out call       & 12  & \ans{\fivePriceUpTwelve{} $\pm$ \fiveSeUpTwelve} & \ans{Becomes cheaper as we increase m} \\
+Up-and-out call       & 12  & \ans{\fivePriceUpTwelve{} $\pm$ \fiveSeUpTwelve} & \ans{Becomes cheaper as we increase $m$} \\
 Up-and-out call       & 52  & \ans{\fivePriceUpFiftyTwo{} $\pm$ \fiveSeUpFiftyTwo} & \ans{Even cheaper than before} \\
 Up-and-out call       & 252 & \ans{\fivePriceUpTwoFiftyTwo{} $\pm$ \fiveSeUpTwoFiftyTwo} & \ans{Converging towards the continuously monitored case (3.203)} \\
 \bottomrule
