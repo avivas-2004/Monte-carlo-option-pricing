@@ -19,12 +19,16 @@ Up-and-out call, $B=130$ & $\max(S_T-K,0)$ if the path never reaches $B$, else 0
 \block{Concepts}
 \question{5.1}{Why is the Asian call cheaper than the European call with the same strike?}
 \begin{answer}
+Because the payoff is calculated as an average of the stock price over the period that the option was active, the payoff will remain somewhat anchored to the initial price. In fact, the average value of the stock must have a lower volatility than the value of the stock itself. Since the payoff can't go lower than zero, this means that in practice the relevant part that matters for the payoff is that we cut off some of the extreme high scenarios. Therefore, the Asian call will tend to pay less than the European call.
 
+We can also see that in the risk-neutral measure the expected value of the price of the stock at $T$ is $\E[S_T]=S_0\exp(rT)$ so the expected value of the average of the price of the stock will be strictly less than this (for $r>0$) because earlier dates had less time to grow and hence the Asian call is worth less under the risk-neutral measure.
 \end{answer}
 
 \question{5.2}{As you monitor the barrier more often ($m=12\to252$), does the up-and-out price rise or fall? Why does even $m=252$ overestimate the continuously monitored price?}
 \begin{answer}
+As we monitor the barrier more often, the price of the up-and-out call falls because there is a higher chance that we catch the stock as it swings above the barrier and the payoff goes to 0. Otherwise, there is a chance that the stock surpasses the barrier, but it goes unnoticed, so the call still pays.
 
+$m=252$ still overestimates the continuously monitored price because there are still some instances where the stock price could reach the barrier that we would not detect if we only check on 252 days. This possibility of surpassing the barrier and going unnoticed still moves the price of the option up.
 \end{answer}
 
 \block{Code}
@@ -44,11 +48,11 @@ For the barrier, \texttt{paths.max(axis=1) < B} gives the surviving paths. Use $
 \begin{tabular}{@{}lccp{5cm}@{}}
 \toprule
 Option & $m$ & Price $\pm$ s.e. & Comment \\ \midrule
-European call (check) & 12  & \ans{} & \ans{} \\
-Arithmetic Asian call & 12  & \ans{} & \ans{} \\
-Up-and-out call       & 12  & \ans{} & \ans{} \\
-Up-and-out call       & 52  & \ans{} & \ans{} \\
-Up-and-out call       & 252 & \ans{} & \ans{} \\
+European call (check) & 12  & \ans{\fivePriceCheck{} $\pm$ \fiveSeCheck} & \ans{Within 3 s.e.\ of the exact BS result (9.413)} \\
+Arithmetic Asian call & 12  & \ans{\fivePriceAsian{} $\pm$ \fiveSeAsian} & \ans{Cheaper than the European call, as expected} \\
+Up-and-out call       & 12  & \ans{\fivePriceUpTwelve{} $\pm$ \fiveSeUpTwelve} & \ans{Becomes cheaper as we increase m} \\
+Up-and-out call       & 52  & \ans{\fivePriceUpFiftyTwo{} $\pm$ \fiveSeUpFiftyTwo} & \ans{Even cheaper than before} \\
+Up-and-out call       & 252 & \ans{\fivePriceUpTwoFiftyTwo{} $\pm$ \fiveSeUpTwoFiftyTwo} & \ans{Converging towards the continuously monitored case (3.203)} \\
 \bottomrule
 \end{tabular}
 \end{center}

@@ -68,3 +68,10 @@ def mc_call_control_variate(S_0, K, r, std, T, N, seed):
     price = corrected.mean()
     error = corrected.std(ddof=1)/np.sqrt(N)
     return np.array([price, error]) 
+
+def simulate_path(S_0, r, std, T, m, N, seed):
+    rng = np.random.default_rng(seed)
+    Z = rng.normal(0, 1, size=(N,m))
+    path_arr = (r-std**2/2)*T/m + std*np.sqrt(T/m)*Z
+    path_arr = np.cumsum(path_arr, axis=1)
+    return S_0*np.exp(path_arr)
